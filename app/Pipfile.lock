@@ -445,11 +445,12 @@
         },
         "phonenumbers": {
             "hashes": [
-                "sha256:2bfce602d4256317daedaf54749d09c37dca6013f2d35b6c640b763206f93b80",
-                "sha256:965de6fdf10f5f6f2278154ad461713204f75e197f9fa8244710c52808a48794"
+                "sha256:8d06606ae07b942d7b0824f22ca07e42e434ab13d3fc72a2ae7f4f577c4f0dfb",
+                "sha256:d136471fcdcffcb335afe2707fbb741cc6e607186ca0e067922714a4ff352b83"
             ],
+            "index": "pypi",
             "markers": "python_version >= '2.5'",
-            "version": "==9.0.45"
+            "version": "==9.0.46"
         },
         "psycopg": {
             "extras": [
