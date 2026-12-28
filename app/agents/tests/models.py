@@ -209,6 +209,30 @@ class RelationshipTest(TestCase):
 		self.assertEqual(primaries.count(), 1)
 		self.assertEqual(primaries.first().address, 'secondary@example.com')
 
+class CousinRelationshipTest(TestCase):
+
+	def test_cousin_of_person_without_parents_links_back(self):
+		orphan = Person.objects.create()
+		aunt = Person.objects.create()
+		cousin = Person.objects.create()
+		Relationship.objects.create(subject=orphan, object=aunt, relationshipType='aunt/uncle')
+		Relationship.objects.create(subject=aunt, object=cousin, relationshipType='child')
+
+		self.assertEqual(get_agents_by_relType(orphan, 'first cousin'), [cousin])
+		self.assertEqual(get_agents_by_relType(cousin, 'first cousin'), [orphan])
+
+	def test_deleting_cousin_removes_both_directions(self):
+		luke = Person.objects.create()
+		james = Person.objects.create()
+		relationship = Relationship.objects.create(subject=luke, object=james, relationshipType='first cousin')
+		self.assertEqual(get_agents_by_relType(james, 'first cousin'), [luke])
+
+		plan = relationship.delete()
+		self.assertEqual(plan.kind, 'safe')
+		Relationship._perform_staged_deletion(plan.staged)
+
+		self.assertFalse(Relationship.objects.exists())
+
 class RelationshipTypeTest(TestCase):
 
 	def test_parent_relationship(self):

@@ -119,6 +119,7 @@ setInverse(GreatAuntOrGreatUncle, GreatNibling)
 class FirstCousin(BaseRelationshipType):
 	dbKey='first cousin'
 	label=_('cousin')
+setSymmetrical(FirstCousin)
 setInference(AuntOrUncle, Child, FirstCousin)
 
 RELATIONSHIP_TYPES = [
