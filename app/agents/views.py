@@ -242,15 +242,6 @@ def events_today(request):
 	return JsonResponse(events, safe=False)
 
 
-def identify(request):
-	try:
-		account = BaseAccount.get(**request.GET.dict())
-	except ObjectDoesNotExist as e:
-		return HttpResponse(status=404, content=e.args[0]+"\n")
-	except MultipleObjectsReturned as e:
-		return HttpResponse(status=409, content=e.args[0]+"\n")
-	return redirect(account.agent)
-
 def info(request):
 	output = {
 		'system': "lucos_contacts",

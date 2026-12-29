@@ -31,11 +31,6 @@ class BaseAccount(models.Model):
 
 	# Could use a django manager for these, but that'd require overwriting the manager on each
 	@classmethod
-	def get(cls, **kwargs):
-		accountType = cls.getTypeByKey(kwargs.pop("type", None))
-		return accountType.objects.get(**kwargs)
-
-	@classmethod
 	def get_or_create(cls, **kwargs):
 		accountType = cls.getTypeByKey(kwargs.pop("type", None))
 		return accountType.objects.get_or_create(**kwargs)
