@@ -104,7 +104,11 @@ INSTALLED_APPS = (
 
 SECRET_KEY = os.environ["SECRET_KEY"]
 
-# Sent to Loganne with each event. Surrounding whitespace isn't valid in a header.
+# Where events are posted, and the key sent with each one.
+# Surrounding whitespace is ignored.
+LOGANNE_ENDPOINT = os.environ.get("LOGANNE_ENDPOINT", "").strip()
+if not LOGANNE_ENDPOINT:
+    raise ImproperlyConfigured("LOGANNE_ENDPOINT environment variable not set")
 LOGANNE_KEY = os.environ.get("KEY_LUCOS_LOGANNE", "").strip()
 if not LOGANNE_KEY:
     raise ImproperlyConfigured("KEY_LUCOS_LOGANNE environment variable not set")

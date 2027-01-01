@@ -62,6 +62,8 @@ services:
       - SECRET_KEY=test
       - CLIENT_KEYS=external_calendar:test=1234|contacts:read,contacts:write
       - APP_ORIGIN=http://localhost:8013
+      # Nothing listens here, so events sent by tests fail straight away
+      - LOGANNE_ENDPOINT=http://127.0.0.1:9/events
       - KEY_LUCOS_LOGANNE=test
     depends_on:
       - db

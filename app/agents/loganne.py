@@ -7,12 +7,10 @@ BASE_URL = environ.get("APP_ORIGIN")
 
 def loganneRequest(data):
 	data["source"] = "lucos_contacts"
-	if not environ.get("LOGANNE_ENDPOINT"):
-		return
 	try:
 		headers = {"User-Agent": environ.get("SYSTEM"), "Authorization": "Bearer " + settings.LOGANNE_KEY}
 		# A redirect isn't followed, so the key only goes to the configured endpoint
-		loganne_reponse = requests.post(environ.get("LOGANNE_ENDPOINT"), json=data, headers=headers, allow_redirects=False, timeout=5)
+		loganne_reponse = requests.post(settings.LOGANNE_ENDPOINT, json=data, headers=headers, allow_redirects=False, timeout=5)
 		if loganne_reponse.status_code >= 300:
 			print("Error from Loganne: status {} for {} event".format(loganne_reponse.status_code, data["type"]))
 	except Exception as error:

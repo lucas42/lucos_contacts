@@ -8,6 +8,7 @@ A list of contacts
 ## Environment Variables:
 
 * **SECRET_KEY** a secret used by django for lots of its security mechanisms.  To generate a new one, run `docker compose exec app python manage.py shell -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`
+* **LOGANNE_ENDPOINT** where Loganne events are posted; the app won't start without it
 * **KEY_LUCOS_LOGANNE** the key sent to Loganne with each event; the app won't start without it
 * **PRODUCTION** Set in a production environment, as it increases security protections.  Not setting it will give detailed debug pages on error.
 
@@ -15,7 +16,7 @@ A list of contacts
 Requires [docker compose](https://docs.docker.com/compose/)
 Run the following:
 
-`SECRET_KEY=changeme KEY_LUCOS_LOGANNE=changeme docker compose up --build`
+`SECRET_KEY=changeme LOGANNE_ENDPOINT=http://172.17.0.1:8019/events KEY_LUCOS_LOGANNE=changeme docker compose up --build`
 
 This will spin up docker containers for the django app, database and web proxy.
 

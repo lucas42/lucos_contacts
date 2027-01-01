@@ -10,7 +10,7 @@ from django.test import SimpleTestCase
 from agents.loganne import loganneRequest
 
 
-@patch.dict(os.environ, {"LOGANNE_ENDPOINT": "http://loganne.test/events", "SYSTEM": "lucos_contacts"})
+@patch.dict(os.environ, {"SYSTEM": "lucos_contacts"})
 class LoganneTest(SimpleTestCase):
 
 	def send(self, **kwargs):
@@ -22,6 +22,7 @@ class LoganneTest(SimpleTestCase):
 		response = requests.Response()
 		response.status_code = 202
 		post, log = self.send(return_value=response)
+		self.assertEqual(post.call_args.args[0], settings.LOGANNE_ENDPOINT)
 		self.assertEqual(post.call_args.kwargs["headers"]["Authorization"], "Bearer test")
 		self.assertFalse(post.call_args.kwargs["allow_redirects"])
 		self.assertEqual(post.call_args.kwargs["timeout"], 5)
@@ -37,14 +38,15 @@ class LoganneTest(SimpleTestCase):
 		post, log = self.send(side_effect=requests.exceptions.InvalidHeader("Bearer test"))
 		log.assert_called_once_with("Error from Loganne: InvalidHeader sending contactUpdated event")
 
-	def test_startup_refused_without_key(self):
-		for key in ["", " \n"]:
-			result = subprocess.run(
-				[sys.executable, "-c", "import settings"],
-				cwd=settings.PROJECT_PATH,
-				env={**os.environ, "KEY_LUCOS_LOGANNE": key},
-				capture_output=True,
-				text=True,
-			)
-			self.assertNotEqual(result.returncode, 0)
-			self.assertIn("KEY_LUCOS_LOGANNE environment variable not set", result.stderr)
+	def test_startup_refused_without_endpoint_or_key(self):
+		for name in ["LOGANNE_ENDPOINT", "KEY_LUCOS_LOGANNE"]:
+			for value in ["", " \n"]:
+				result = subprocess.run(
+					[sys.executable, "-c", "import settings"],
+					cwd=settings.PROJECT_PATH,
+					env={**os.environ, name: value},
+					capture_output=True,
+					text=True,
+				)
+				self.assertNotEqual(result.returncode, 0)
+				self.assertIn(name + " environment variable not set", result.stderr)
