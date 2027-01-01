@@ -1,52 +1,74 @@
-import os
-import subprocess
-import sys
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
-import requests
-from django.conf import settings
 from django.test import SimpleTestCase
 
-from agents.loganne import loganneRequest
+from agents import loganne as events
 
 
-@patch.dict(os.environ, {"SYSTEM": "lucos_contacts"})
-class LoganneTest(SimpleTestCase):
+@patch.object(events, "BASE_URL", "https://contacts.test")
+@patch.object(events, "serializePerson", return_value={"id": 1})
+class LoganneEventTest(SimpleTestCase):
+	"""Checks the whole body of each event this system sends, as other systems read them."""
 
-	def send(self, **kwargs):
-		with patch("requests.post", **kwargs) as post, patch("builtins.print") as log:
-			loganneRequest({"type": "contactUpdated"})
-		return post, log
+	def setUp(self):
+		self.agent = MagicMock(eolas_uri="https://eolas.test/new")
+		self.agent.getName.return_value = "Sam"
+		self.agent.get_absolute_url.return_value = "/people/1"
 
-	def test_key_is_sent(self):
-		response = requests.Response()
-		response.status_code = 202
-		post, log = self.send(return_value=response)
-		self.assertEqual(post.call_args.args[0], settings.LOGANNE_ENDPOINT)
-		self.assertEqual(post.call_args.kwargs["headers"]["Authorization"], "Bearer test")
-		self.assertFalse(post.call_args.kwargs["allow_redirects"])
-		self.assertEqual(post.call_args.kwargs["timeout"], 5)
-		log.assert_not_called()
+	def assertSends(self, send, expected):
+		with patch("loganne.session.post") as post:
+			send()
+		post.assert_called_once()
+		self.assertEqual(post.call_args.kwargs["json"], {"source": "lucos_contacts", "level": "routine", **expected})
 
-	def test_rejected_event_is_logged(self):
-		response = requests.Response()
-		response.status_code = 401
-		post, log = self.send(return_value=response)
-		log.assert_called_once_with("Error from Loganne: status 401 for contactUpdated event")
+	def test_agent_actions(self, serialize):
+		for send, action in [(events.contactCreated, "created"), (events.contactUpdated, "updated")]:
+			self.assertSends(lambda: send(self.agent), {
+				"type": "contact" + action.title(),
+				"humanReadable": 'Contact "Sam" ' + action,
+				"agent": {"id": 1},
+				"url": "https://contacts.test/people/1",
+			})
 
-	def test_exception_message_is_not_logged(self):
-		post, log = self.send(side_effect=requests.exceptions.InvalidHeader("Bearer test"))
-		log.assert_called_once_with("Error from Loganne: InvalidHeader sending contactUpdated event")
+	def test_star_changed(self, serialize):
+		for starred, action in [(True, "starred"), (False, "unstarred")]:
+			self.agent.starred = starred
+			self.assertSends(lambda: events.contactStarChanged(self.agent), {
+				"type": "contact" + action.title(),
+				"humanReadable": 'Contact "Sam" ' + action,
+				"agent": {"id": 1},
+				"url": "https://contacts.test/people/1",
+			})
 
-	def test_startup_refused_without_endpoint_or_key(self):
-		for name in ["LOGANNE_ENDPOINT", "KEY_LUCOS_LOGANNE"]:
-			for value in ["", " \n"]:
-				result = subprocess.run(
-					[sys.executable, "-c", "import settings"],
-					cwd=settings.PROJECT_PATH,
-					env={**os.environ, name: value},
-					capture_output=True,
-					text=True,
-				)
-				self.assertNotEqual(result.returncode, 0)
-				self.assertIn(name + " environment variable not set", result.stderr)
+	def test_deleted(self, serialize):
+		self.assertSends(lambda: events.contactDeleted("Sam", 1, "/people/1"), {
+			"type": "contactDeleted",
+			"humanReadable": 'Contact "Sam" deleted',
+			"agent": {"id": 1, "name": "Sam"},
+			"url": "https://contacts.test/people/1",
+		})
+
+	def test_linked(self, serialize):
+		self.assertSends(lambda: events.contactLinked(self.agent, None), {
+			"type": "contactLinked",
+			"humanReadable": 'Linked contact "Sam" to eolas entity https://eolas.test/new',
+			"url": "https://contacts.test/people/1",
+			"contactUri": "https://contacts.test/people/1",
+			"eolasUri": "https://eolas.test/new",
+			"previousEolasUri": None,
+		})
+
+	def test_unlinked(self, serialize):
+		self.assertSends(lambda: events.contactUnlinked(self.agent, "https://eolas.test/old"), {
+			"type": "contactUnlinked",
+			"humanReadable": 'Unlinked contact "Sam" from eolas entity https://eolas.test/old',
+			"url": "https://contacts.test/people/1",
+			"contactUri": "https://contacts.test/people/1",
+			"previousEolasUri": "https://eolas.test/old",
+		})
+
+	def test_relationship_deleted(self, serialize):
+		self.assertSends(lambda: events.relationshipDeleted("Sam", "Alex", "parent"), {
+			"type": "relationshipDeleted",
+			"humanReadable": 'Relationship "parent" between "Sam" and "Alex" deleted',
+		})

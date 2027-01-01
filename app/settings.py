@@ -1,5 +1,4 @@
 import os
-from django.core.exceptions import ImproperlyConfigured
 import sys
 from django.utils.translation import gettext_lazy as _
 # Django settings for contacts project.
@@ -103,15 +102,6 @@ INSTALLED_APPS = (
 )
 
 SECRET_KEY = os.environ["SECRET_KEY"]
-
-# Where events are posted, and the key sent with each one.
-# Surrounding whitespace is ignored.
-LOGANNE_ENDPOINT = os.environ.get("LOGANNE_ENDPOINT", "").strip()
-if not LOGANNE_ENDPOINT:
-    raise ImproperlyConfigured("LOGANNE_ENDPOINT environment variable not set")
-LOGANNE_KEY = os.environ.get("KEY_LUCOS_LOGANNE", "").strip()
-if not LOGANNE_KEY:
-    raise ImproperlyConfigured("KEY_LUCOS_LOGANNE environment variable not set")
 
 AUTHENTICATION_BACKENDS = (
     'django.contrib.auth.backends.ModelBackend',

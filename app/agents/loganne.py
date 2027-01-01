@@ -1,21 +1,11 @@
-import requests
 from os import environ
-from django.conf import settings
+from loganne import updateLoganne
 from agents.serialize import serializePerson
 
 BASE_URL = environ.get("APP_ORIGIN")
 
 def loganneRequest(data):
-	data["source"] = "lucos_contacts"
-	try:
-		headers = {"User-Agent": environ.get("SYSTEM"), "Authorization": "Bearer " + settings.LOGANNE_KEY}
-		# A redirect isn't followed, so the key only goes to the configured endpoint
-		loganne_reponse = requests.post(settings.LOGANNE_ENDPOINT, json=data, headers=headers, allow_redirects=False, timeout=5)
-		if loganne_reponse.status_code >= 300:
-			print("Error from Loganne: status {} for {} event".format(loganne_reponse.status_code, data["type"]))
-	except Exception as error:
-		# The message can include the headers, and so the key
-		print("Error from Loganne: {} sending {} event".format(type(error).__name__, data["type"]))
+	updateLoganne(level="routine", **data)
 
 def agentAction(agent, action):
 	loganneRequest({
