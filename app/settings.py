@@ -1,4 +1,5 @@
 import os
+from django.core.exceptions import ImproperlyConfigured
 import sys
 from django.utils.translation import gettext_lazy as _
 # Django settings for contacts project.
@@ -102,6 +103,11 @@ INSTALLED_APPS = (
 )
 
 SECRET_KEY = os.environ["SECRET_KEY"]
+
+# Sent to Loganne with each event. Surrounding whitespace isn't valid in a header.
+LOGANNE_KEY = os.environ.get("KEY_LUCOS_LOGANNE", "").strip()
+if not LOGANNE_KEY:
+    raise ImproperlyConfigured("KEY_LUCOS_LOGANNE environment variable not set")
 
 AUTHENTICATION_BACKENDS = (
     'django.contrib.auth.backends.ModelBackend',

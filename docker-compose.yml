@@ -28,6 +28,7 @@ services:
       - PRODUCTION
       - CLIENT_KEYS
       - LOGANNE_ENDPOINT
+      - KEY_LUCOS_LOGANNE
       - APP_ORIGIN
       - AITHNE_ORIGIN
       - AITHNE_JWKS_URL
@@ -61,6 +62,7 @@ services:
       - SECRET_KEY=test
       - CLIENT_KEYS=external_calendar:test=1234|contacts:read,contacts:write
       - APP_ORIGIN=http://localhost:8013
+      - KEY_LUCOS_LOGANNE=test
     depends_on:
       - db
     command: ./manage.py test agents.tests comms.tests lucosauth.tests
