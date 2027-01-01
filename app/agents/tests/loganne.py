@@ -24,6 +24,7 @@ class LoganneTest(SimpleTestCase):
 		post, log = self.send(return_value=response)
 		self.assertEqual(post.call_args.kwargs["headers"]["Authorization"], "Bearer test")
 		self.assertFalse(post.call_args.kwargs["allow_redirects"])
+		self.assertEqual(post.call_args.kwargs["timeout"], 5)
 		log.assert_not_called()
 
 	def test_rejected_event_is_logged(self):
