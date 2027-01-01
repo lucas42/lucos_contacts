@@ -28,6 +28,8 @@ services:
       - PRODUCTION
       - CLIENT_KEYS
       - LOGANNE_ENDPOINT
+      - KEY_LUCOS_LOGANNE
+      - SYSTEM
       - APP_ORIGIN
       - AITHNE_ORIGIN
       - AITHNE_JWKS_URL
@@ -61,6 +63,10 @@ services:
       - SECRET_KEY=test
       - CLIENT_KEYS=external_calendar:test=1234|contacts:read,contacts:write
       - APP_ORIGIN=http://localhost:8013
+      # Nothing listens here, so events sent by tests fail straight away
+      - LOGANNE_ENDPOINT=http://127.0.0.1:9/events
+      - KEY_LUCOS_LOGANNE=test
+      - SYSTEM=lucos_contacts
     depends_on:
       - db
     command: ./manage.py test agents.tests comms.tests lucosauth.tests

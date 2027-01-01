@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "6e85e390f1ff7172a82e28948ea17d61e5b7b283a6833ddd5a85a782380ac082"
+            "sha256": "289460cfa1ed6b4c8b30e77c6c3a06db6a88892a518e66f7aa25ace2fb5976b9"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -433,6 +433,15 @@
             "index": "pypi",
             "markers": "python_version >= '3.10'",
             "version": "==3.22"
+        },
+        "lucos-loganne-pythonclient": {
+            "hashes": [
+                "sha256:54a2dbec62430132fd5be4737860de77a9b15b6567aa4daac54da419c0b004ac",
+                "sha256:97bbfbab87614366be64fdaaaa7cc74f64df963398d108f5cbcdd6e4c8c361b7"
+            ],
+            "index": "pypi",
+            "markers": "python_version >= '3.8'",
+            "version": "==3.0.0"
         },
         "packaging": {
             "hashes": [

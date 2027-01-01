@@ -68,4 +68,7 @@ docker compose exec app python manage.py audit_relationship_closure --apply-miss
 ## Environment Variables:
 
 * **SECRET_KEY** a secret used by django for lots of its security mechanisms.  To generate a new one, run `docker compose exec app python manage.py shell -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`
+* **SYSTEM** identifies this system on the Loganne events it sends; the app won't start without it
+* **LOGANNE_ENDPOINT** where Loganne events are posted; the app won't start without it
+* **KEY_LUCOS_LOGANNE** the key sent to Loganne with each event; the app won't start without it
 * **PRODUCTION** Set in a production environment, as it increases security protections.  Not setting it will give detailed debug pages on error.

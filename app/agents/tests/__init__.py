@@ -6,3 +6,4 @@ from .management_commands import *
 from .admin import *
 from .eolas_link import *
 from .serialize import *
+from .loganne import *

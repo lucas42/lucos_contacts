@@ -1,18 +1,11 @@
-import requests
 from os import environ
+from loganne import updateLoganne
 from agents.serialize import serializePerson
 
 BASE_URL = environ.get("APP_ORIGIN")
 
 def loganneRequest(data):
-	data["source"] = "lucos_contacts"
-	if not environ.get("LOGANNE_ENDPOINT"):
-		return
-	try:
-		loganne_reponse = requests.post(environ.get("LOGANNE_ENDPOINT"), json=data, headers={"User-Agent": environ.get("SYSTEM")});
-		loganne_reponse.raise_for_status()
-	except Exception as error:
-		print("Error from Loganne: {}".format(error))
+	updateLoganne(level="routine", **data)
 
 def agentAction(agent, action):
 	loganneRequest({
